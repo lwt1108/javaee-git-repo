@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vctcn.mapper.StatsMapper">
+
+    <!-- 战队综合热度：特别关心 + 收藏，两者权重相同 -->
+    <select id="teamFollowHeat" resultType="com.vctcn.entity.StatItem">
+        SELECT x.name AS name, SUM(x.value) AS value
+        FROM (
+            SELECT t.name AS name, COUNT(*) AS value
+            FROM user_follow f JOIN team t ON f.target_id = t.id
+            WHERE f.target_type = 'TEAM'
+            GROUP BY t.id, t.name
+            UNION ALL
+            SELECT t.name AS name, COUNT(*) AS value
+            FROM favorite f JOIN team t ON f.target_id = t.id
+            WHERE f.target_type = 'TEAM'
+            GROUP BY t.id, t.name
+        ) x
+        GROUP BY x.name
+        ORDER BY value DESC, name ASC
+        LIMIT 10
+    </select>
+
+    <!-- 选手综合热度：特别关心 + 收藏，两者权重相同 -->
+    <select id="playerFollowHeat" resultType="com.vctcn.entity.StatItem">
+        SELECT x.name AS name, SUM(x.value) AS value
+        FROM (
+            SELECT p.name AS name, COUNT(*) AS value
+            FROM user_follow f JOIN player p ON f.target_id = p.id
+            WHERE f.target_type = 'PLAYER'
+            GROUP BY p.id, p.name
+            UNION ALL
+            SELECT p.name AS name, COUNT(*) AS value
+            FROM favorite f JOIN player p ON f.target_id = p.id
+            WHERE f.target_type = 'PLAYER'
+            GROUP BY p.id, p.name
+        ) x
+        GROUP BY x.name
+        ORDER BY value DESC, name ASC
+        LIMIT 10
+    </select>
+
+    <!-- 用户数量统计 -->
+    <select id="userStats" resultType="com.vctcn.entity.StatItem">
+        SELECT '用户总数' AS name, COUNT(*) AS value FROM user
+        UNION ALL SELECT '管理员', COUNT(*) FROM user WHERE role = 1
+        UNION ALL SELECT '普通用户', COUNT(*) FROM user WHERE role = 0
+        UNION ALL SELECT '启用账号', COUNT(*) FROM user WHERE status = 1
+        UNION ALL SELECT '禁用账号', COUNT(*) FROM user WHERE status = 0
+    </select>
+
+    <!-- 资讯浏览量统计 -->
+    <select id="newsViewStats" resultType="com.vctcn.entity.StatItem">
+        SELECT title AS name, IFNULL(view_count, 0) AS value
+        FROM news
+        ORDER BY value DESC, id ASC
+        LIMIT 10
+    </select>
+</mapper>

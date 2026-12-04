@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vctcn.mapper.TeamMapper">
+
+    <resultMap id="BaseResultMap" type="com.vctcn.entity.Team">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="fullName" column="full_name"/>
+        <result property="region" column="region"/>
+        <result property="logo" column="logo"/>
+        <result property="description" column="description"/>
+        <result property="foundedYear" column="founded_year"/>
+        <result property="createTime" column="create_time"/>
+        <result property="playerCount" column="player_count"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        t.id, t.name, t.full_name, t.region, t.logo, t.description, t.founded_year, t.create_time
+    </sql>
+
+    <select id="listAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               (SELECT COUNT(*) FROM player p WHERE p.team_id = t.id) AS player_count
+        FROM team t
+        ORDER BY t.id ASC
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               (SELECT COUNT(*) FROM player p WHERE p.team_id = t.id) AS player_count
+        FROM team t
+        WHERE t.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.vctcn.entity.Team" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO team (name, full_name, region, logo, description, founded_year, create_time)
+        VALUES (#{name}, #{fullName}, 'VCT CN联赛', #{logo}, #{description}, #{foundedYear}, NOW())
+    </insert>
+
+    <update id="update" parameterType="com.vctcn.entity.Team">
+        UPDATE team
+        SET name = #{name},
+            full_name = #{fullName},
+            region = 'VCT CN联赛',
+            logo = #{logo},
+            description = #{description},
+            founded_year = #{foundedYear}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM team WHERE id = #{id}
+    </delete>
+
+    <select id="countPlayers" resultType="int">
+        SELECT COUNT(*) FROM player WHERE team_id = #{id}
+    </select>
+</mapper>

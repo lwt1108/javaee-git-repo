@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vctcn.mapper.NewsMapper">
+
+    <resultMap id="BaseResultMap" type="com.vctcn.entity.News">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="summary" column="summary"/>
+        <result property="content" column="content"/>
+        <result property="cover" column="cover"/>
+        <result property="teamId" column="team_id"/>
+        <result property="playerId" column="player_id"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="publishTime" column="publish_time"/>
+        <result property="teamName" column="team_name"/>
+        <result property="playerName" column="player_name"/>
+        <result property="commentCount" column="comment_count"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        n.id, n.title, n.summary, n.content, n.cover, n.team_id, n.player_id,
+        n.view_count, n.publish_time, t.name AS team_name, p.name AS player_name,
+        (SELECT COUNT(*) FROM news_comment c WHERE c.news_id = n.id AND c.status = 'APPROVED') AS comment_count
+    </sql>
+
+    <select id="listAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM news n
+        LEFT JOIN team t ON n.team_id = t.id
+        LEFT JOIN player p ON n.player_id = p.id
+        ORDER BY n.publish_time DESC, n.id DESC
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM news n
+        LEFT JOIN team t ON n.team_id = t.id
+        LEFT JOIN player p ON n.player_id = p.id
+        WHERE n.id = #{id}
+    </select>
+
+    <update id="increaseView">
+        UPDATE news SET view_count = IFNULL(view_count, 0) + 1 WHERE id = #{id}
+    </update>
+
+    <insert id="insert" parameterType="com.vctcn.entity.News" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO news (title, summary, content, cover, team_id, player_id, view_count, publish_time)
+        VALUES (#{title}, #{summary}, #{content}, #{cover}, #{teamId}, #{playerId},
+                IFNULL(#{viewCount}, 0), IFNULL(#{publishTime}, NOW()))
+    </insert>
+
+    <update id="update" parameterType="com.vctcn.entity.News">
+        UPDATE news
+        SET title = #{title}, summary = #{summary}, content = #{content}, cover = #{cover},
+            team_id = #{teamId}, player_id = #{playerId},
+            view_count = IFNULL(#{viewCount}, 0), publish_time = IFNULL(#{publishTime}, NOW())
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM news WHERE id = #{id}
+    </delete>
+</mapper>

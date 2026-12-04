@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vctcn.mapper.PlayerMapper">
+
+    <resultMap id="BaseResultMap" type="com.vctcn.entity.Player">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="realName" column="real_name"/>
+        <result property="position" column="position"/>
+        <result property="agents" column="agents"/>
+        <result property="teamId" column="team_id"/>
+        <result property="avatar" column="avatar"/>
+        <result property="birthday" column="birthday"/>
+        <result property="description" column="description"/>
+        <result property="transferNote" column="transfer_note"/>
+        <result property="matchKda" column="match_kda"/>
+        <result property="matchAcs" column="match_acs"/>
+        <result property="agentStats" column="agent_stats"/>
+        <result property="statsSource" column="stats_source"/>
+        <result property="createTime" column="create_time"/>
+        <result property="teamName" column="team_name"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        p.id, p.name, p.real_name, p.position, p.agents, p.team_id, p.avatar,
+        p.birthday, p.description, p.transfer_note, p.match_kda, p.match_acs,
+        p.agent_stats, p.stats_source, p.create_time
+    </sql>
+
+    <select id="listAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>, t.name AS team_name
+        FROM player p
+        LEFT JOIN team t ON p.team_id = t.id
+        ORDER BY p.team_id IS NULL, p.team_id ASC, p.id ASC
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>, t.name AS team_name
+        FROM player p
+        LEFT JOIN team t ON p.team_id = t.id
+        WHERE p.id = #{id}
+    </select>
+
+    <select id="listByTeamId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>, t.name AS team_name
+        FROM player p
+        LEFT JOIN team t ON p.team_id = t.id
+        WHERE p.team_id = #{teamId}
+        ORDER BY p.id ASC
+    </select>
+
+    <insert id="insert" parameterType="com.vctcn.entity.Player" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO player (name, real_name, position, agents, team_id, avatar, birthday,
+                            description, transfer_note, match_kda, match_acs, agent_stats,
+                            stats_source, create_time)
+        VALUES (#{name}, #{realName}, #{position}, #{agents}, #{teamId}, #{avatar}, #{birthday},
+                #{description}, #{transferNote}, #{matchKda}, #{matchAcs}, #{agentStats},
+                #{statsSource}, NOW())
+    </insert>
+
+    <update id="update" parameterType="com.vctcn.entity.Player">
+        UPDATE player
+        SET name = #{name},
+            real_name = #{realName},
+            position = #{position},
+            agents = #{agents},
+            team_id = #{teamId},
+            avatar = #{avatar},
+            birthday = #{birthday},
+            description = #{description},
+            transfer_note = #{transferNote},
+            match_kda = #{matchKda},
+            match_acs = #{matchAcs},
+            agent_stats = #{agentStats},
+            stats_source = #{statsSource}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM player WHERE id = #{id}
+    </delete>
+</mapper>

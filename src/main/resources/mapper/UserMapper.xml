@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vctcn.mapper.UserMapper">
+
+    <resultMap id="BaseResultMap" type="com.vctcn.entity.User">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="nickname" column="nickname"/>
+        <result property="avatar" column="avatar"/>
+        <result property="role" column="role"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, username, password, nickname, avatar, role, status, create_time
+    </sql>
+
+    <select id="findByUsernameAndPassword" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `user`
+        WHERE username = #{username}
+          AND password = #{password}
+          AND status = 1
+    </select>
+
+    <select id="findByUsername" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `user`
+        WHERE username = #{username}
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `user`
+        WHERE id = #{id}
+    </select>
+
+    <select id="listAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `user`
+        ORDER BY CASE WHEN username REGEXP '^[0-9]' THEN 1 ELSE 0 END, LOWER(username) ASC, id ASC
+    </select>
+
+    <insert id="insert" parameterType="com.vctcn.entity.User" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `user` (username, password, nickname, avatar, role, status, create_time)
+        VALUES (#{username}, #{password}, #{nickname}, #{avatar}, #{role}, #{status}, NOW())
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE `user` SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="resetPassword">
+        UPDATE `user` SET password = #{password} WHERE id = #{id}
+    </update>
+
+    <update id="update" parameterType="com.vctcn.entity.User">
+        UPDATE `user`
+        SET username = #{username},
+            nickname = #{nickname},
+            avatar = #{avatar},
+            role = #{role},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateProfile">
+        UPDATE `user`
+        SET nickname = #{nickname}, avatar = #{avatar}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `user` WHERE id = #{id}
+    </delete>
+</mapper>

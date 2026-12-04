@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vctcn.mapper.MatchMapper">
+
+    <resultMap id="BaseResultMap" type="com.vctcn.entity.MatchEntity">
+        <id property="id" column="id"/>
+        <result property="teamAId" column="team_a_id"/>
+        <result property="teamBId" column="team_b_id"/>
+        <result property="matchTime" column="match_time"/>
+        <result property="stage" column="stage"/>
+        <result property="location" column="location"/>
+        <result property="status" column="status"/>
+        <result property="scoreA" column="score_a"/>
+        <result property="scoreB" column="score_b"/>
+        <result property="createTime" column="create_time"/>
+        <result property="teamAName" column="team_a_name"/>
+        <result property="teamBName" column="team_b_name"/>
+        <result property="teamALogo" column="team_a_logo"/>
+        <result property="teamBLogo" column="team_b_logo"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        m.id, m.team_a_id, m.team_b_id, m.match_time, m.stage, m.location,
+        m.status, m.score_a, m.score_b, m.create_time
+    </sql>
+
+    <select id="listAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               ta.name AS team_a_name, tb.name AS team_b_name,
+               ta.logo AS team_a_logo, tb.logo AS team_b_logo
+        FROM `match` m
+        INNER JOIN team ta ON m.team_a_id = ta.id
+        INNER JOIN team tb ON m.team_b_id = tb.id
+        ORDER BY m.match_time ASC
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               ta.name AS team_a_name, tb.name AS team_b_name,
+               ta.logo AS team_a_logo, tb.logo AS team_b_logo
+        FROM `match` m
+        INNER JOIN team ta ON m.team_a_id = ta.id
+        INNER JOIN team tb ON m.team_b_id = tb.id
+        WHERE m.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.vctcn.entity.MatchEntity" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `match` (team_a_id, team_b_id, match_time, stage, location,
+                             status, score_a, score_b, create_time)
+        VALUES (#{teamAId}, #{teamBId}, #{matchTime}, #{stage}, #{location},
+                #{status}, #{scoreA}, #{scoreB}, NOW())
+    </insert>
+
+    <update id="update" parameterType="com.vctcn.entity.MatchEntity">
+        UPDATE `match`
+        SET team_a_id = #{teamAId},
+            team_b_id = #{teamBId},
+            match_time = #{matchTime},
+            stage = #{stage},
+            location = #{location},
+            status = #{status},
+            score_a = #{scoreA},
+            score_b = #{scoreB}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `match` WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByTeamId">
+        DELETE FROM `match`
+        WHERE team_a_id = #{teamId} OR team_b_id = #{teamId}
+    </delete>
+</mapper>
