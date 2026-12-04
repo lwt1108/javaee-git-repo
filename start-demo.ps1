@@ -3,7 +3,8 @@
 
 $ErrorActionPreference = 'Continue'
 $project = $PSScriptRoot
-$jar = Join-Path $project 'target\vct-cn-manager-1.0.0.jar'
+$backend = Join-Path $project 'backend'
+$jar = Join-Path $backend 'target\vct-cn-manager-1.0.0.jar'
 $logOut = 'C:\Users\Public\Documents\vct-cn-manager-demo-out.log'
 $logErr = 'C:\Users\Public\Documents\vct-cn-manager-demo-err.log'
 $url = 'http://localhost:8080/login'
@@ -40,7 +41,7 @@ Write-Step "Java: $javaExe"
 $env:JAVA_HOME = Split-Path (Split-Path $javaExe)
 
 # 2. Build if jar missing or sources are newer
-$sourceDir = Join-Path $project 'src'
+$sourceDir = Join-Path $backend 'src'
 $sourceNewer = $false
 if (Test-Path $jar) {
     $jarTime = (Get-Item $jar).LastWriteTimeUtc
@@ -54,7 +55,7 @@ if ((-not (Test-Path $jar)) -or $sourceNewer) {
         Write-Host 'ERROR: Maven not found. Run mvn clean package first.' -ForegroundColor Red
         exit 1
     }
-    & mvn -f (Join-Path $project 'pom.xml') -DskipTests clean package
+    & mvn -f (Join-Path $backend 'pom.xml') -DskipTests clean package
     if (-not (Test-Path $jar)) {
         Write-Host 'ERROR: Maven build failed, see output above.' -ForegroundColor Red
         exit 1
@@ -62,7 +63,7 @@ if ((-not (Test-Path $jar)) -or $sourceNewer) {
 }
 
 # 3. Read datasource credentials from application.yml
-$ymlPath = Join-Path $project 'src\main\resources\application.yml'
+$ymlPath = Join-Path $backend 'src\main\resources\application.yml'
 $yml = Get-Content $ymlPath -Raw
 $dbUser = [regex]::Match($yml, 'username:\s*(.+)').Groups[1].Value.Trim()
 $dbPass = [regex]::Match($yml, 'password:\s*(.+)').Groups[1].Value.Trim()
@@ -132,8 +133,8 @@ lower_case_table_names=2
     $setUserSql = "ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY '123456'; CREATE USER IF NOT EXISTS 'root'@'127.0.0.1' IDENTIFIED WITH mysql_native_password BY '123456'; GRANT ALL PRIVILEGES ON *.* TO 'root'@'127.0.0.1' WITH GRANT OPTION; FLUSH PRIVILEGES;"
     & $mysql --pipe --socket=MYSQL -uroot -e $setUserSql 2>$null | Out-Null
 
-    $sqlSource = Join-Path $project 'src\main\resources\db\vct_cn.sql'
-    $versionSource = Join-Path $project 'src\main\resources\db\demo-data.version'
+    $sqlSource = Join-Path $project 'sql\vct_cn.sql'
+    $versionSource = Join-Path $project 'sql\demo-data.version'
     $dataVersion = if (Test-Path $versionSource) { (Get-Content $versionSource -Raw).Trim() } else { '1' }
     $dataMarker = 'C:\Users\Public\Documents\vct-cn-manager-data-version.txt'
     $lastVersion = if (Test-Path $dataMarker) { (Get-Content $dataMarker -Raw).Trim() } else { '' }
