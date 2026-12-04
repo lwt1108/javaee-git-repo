@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>后台导航片段</title></head>
+<body>
+<nav th:fragment="nav" th:with="uri=${currentUri}"
+     class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" th:href="@{/admin/dashboard}">
+            <span class="text-danger">VCT CN</span> 赛事管理后台
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="adminNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/dashboard}"
+                    th:classappend="${uri.startsWith('/admin/dashboard')} ? 'active fw-bold' : ''">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/users}"
+                    th:classappend="${uri.startsWith('/admin/users')} ? 'active fw-bold' : ''">用户管理</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/teams}"
+                    th:classappend="${uri.startsWith('/admin/teams')} ? 'active fw-bold' : ''">战队管理</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/players}"
+                    th:classappend="${uri.startsWith('/admin/players')} ? 'active fw-bold' : ''">选手管理</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/matches}"
+                    th:classappend="${uri.startsWith('/admin/matches')} ? 'active fw-bold' : ''">赛程管理</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/news}"
+                    th:classappend="${uri.startsWith('/admin/news')} ? 'active fw-bold' : ''">资讯管理</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/banners}"
+                    th:classappend="${uri.startsWith('/admin/banners')} ? 'active fw-bold' : ''">轮播海报</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/comments}"
+                    th:classappend="${uri.startsWith('/admin/comments')} ? 'active fw-bold' : ''">评论审核</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/statistics}"
+                    th:classappend="${uri.startsWith('/admin/statistics')} ? 'active fw-bold' : ''">统计看板</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/user/home}">查看用户大厅</a></li>
+            </ul>
+            <div class="d-flex align-items-center text-white">
+                <span class="me-3 small" th:text="'管理员：' + ${loginUser.nickname}">管理员</span>
+                <a class="btn btn-outline-light btn-sm" th:href="@{/logout}">退出登录</a>
+            </div>
+        </div>
+    </div>
+</nav>
+</body>
+</html>

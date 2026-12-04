@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${news.title} + ' - 赛事资讯'">资讯详情</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/user-nav :: nav}"></div>
+
+<div class="container py-4" style="max-width: 900px;">
+    <a th:href="@{/user/news}" class="btn btn-sm btn-outline-secondary mb-3">← 返回资讯列表</a>
+
+    <div class="alert alert-info" th:if="${param.submitted != null}">
+        评论已提交，系统审核通过后才会对外展示。
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <img th:if="${news.cover != null}" th:src="${news.cover}" class="card-img-top"
+             style="height:260px;object-fit:contain;background:#0f1923;" th:alt="${news.title}">
+        <div class="p-2" th:if="${news.cover != null}">
+            <a th:href="${news.cover}" download class="btn btn-sm btn-outline-secondary">保存图片</a>
+        </div>
+        <div class="card-body">
+            <h2 class="mb-2" th:text="${news.title}">资讯标题</h2>
+            <div class="mb-3">
+                <span class="badge bg-danger" th:if="${focusNewsIds != null and focusNewsIds.contains(news.id)}">特别关心优先</span>
+                <span class="badge bg-secondary" th:if="${news.teamName != null}" th:text="${news.teamName}">战队</span>
+                <span class="badge bg-info text-dark" th:if="${news.playerName != null}" th:text="${news.playerName}">选手</span>
+                <span class="small text-muted ms-2" th:text="${#dates.format(news.publishTime, 'yyyy-MM-dd HH:mm')}">时间</span>
+                <span class="small text-muted ms-2" th:text="'浏览 ' + ${news.viewCount}">浏览 0</span>
+            </div>
+            <p class="fs-6" th:text="${news.content}">正文</p>
+            <a th:if="${!favoriteTargetKeys.contains('NEWS:' + news.id)}"
+               th:href="@{/user/favorite/NEWS/{id}(id=${news.id},redirect=${'/user/news/' + news.id})}"
+               class="btn btn-outline-warning">☆ 收藏资讯</a>
+            <a th:if="${favoriteTargetKeys.contains('NEWS:' + news.id)}"
+               th:href="@{/user/unfavorite/NEWS/{id}(id=${news.id},redirect=${'/user/news/' + news.id})}"
+               class="btn btn-warning">★ 已收藏</a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-header bg-white fw-bold">发表评论</div>
+        <div class="card-body">
+            <form th:action="@{/user/news/{id}/comment(id=${news.id})}" method="post">
+                <textarea class="form-control mb-2" name="content" rows="3" required
+                          placeholder="写下你的看法，提交后系统会自动审核"></textarea>
+                <button type="submit" class="btn btn-danger">提交评论</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm" id="comments">
+        <div class="card-header bg-white fw-bold">评论（<span th:text="${#lists.size(comments)}">0</span>）</div>
+        <div class="list-group list-group-flush">
+            <div class="list-group-item" th:each="c : ${comments}">
+                <div class="fw-bold" th:text="${c.nickname} ?: ${c.username}">用户</div>
+                <div class="mt-1" th:text="${c.content}">评论内容</div>
+                <div class="small text-muted mt-1" th:text="${#dates.format(c.createTime, 'yyyy-MM-dd HH:mm')}">时间</div>
+            </div>
+            <div class="list-group-item text-center text-muted py-4"
+                 th:if="${#lists.isEmpty(comments)}">暂无已通过审核的评论</div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

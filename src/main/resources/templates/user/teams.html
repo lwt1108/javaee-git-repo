@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CN 战队 - VCT CN 用户大厅</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/user-nav :: nav}"></div>
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h3 class="mb-1">VCT CN 国内赛区战队</h3>
+        <div class="text-muted">仅展示国内 CN 联赛战队，赛区统一为 VCT CN联赛</div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4 col-lg-3" th:each="t : ${teams}">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <img th:src="${t.logo}" th:alt="${t.name}" style="height:76px;object-fit:contain;">
+                    <h5 class="card-title mt-3 mb-1" th:text="${t.name}">EDG</h5>
+                    <div class="text-muted small mb-2" th:text="${t.fullName} ?: '-'">全称</div>
+                    <span class="badge bg-danger mb-2" th:text="${t.region}">VCT CN联赛</span>
+                    <div class="small text-muted mb-3" th:text="'选手 ' + (${t.playerCount} ?: 0) + ' 名'">选手 0 名</div>
+                    <a th:href="@{/user/teams/{id}(id=${t.id})}" class="btn btn-sm btn-outline-primary">查看详情</a>
+                    <a th:if="${!followedTeamIds.contains(t.id)}"
+                       th:href="@{/user/follow/team/{id}(id=${t.id},redirect='/user/teams')}"
+                       class="btn btn-sm btn-outline-danger">☆ 特别关心</a>
+                    <a th:if="${followedTeamIds.contains(t.id)}"
+                       th:href="@{/user/unfollow/team/{id}(id=${t.id},redirect='/user/teams')}"
+                       class="btn btn-sm btn-danger">★ 取消关心</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12" th:if="${#lists.isEmpty(teams)}">
+            <div class="alert alert-info text-center">暂无战队数据</div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

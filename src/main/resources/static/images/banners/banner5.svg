@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111c2a"/>
+      <stop offset="100%" stop-color="#0b3b3a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="400" fill="url(#bg5)"/>
+  <polygon points="0,0 460,0 240,400 0,400" fill="#1dd6c0" opacity="0.16"/>
+  <polygon points="900,0 1200,0 1200,400 1050,400" fill="#1dd6c0" opacity="0.22"/>
+  <text x="70" y="170" fill="#1dd6c0" font-family="Arial, sans-serif" font-size="76" font-weight="bold">ROOKIE RISING</text>
+  <text x="70" y="260" fill="#ffffff" font-family="Arial, sans-serif" font-size="52" font-weight="bold">新秀崛起 · 青春风暴</text>
+  <text x="72" y="320" fill="#b8c2cc" font-family="Arial, sans-serif" font-size="26">关注选手数据，见证下一个明星诞生</text>
+  <rect x="70" y="60" width="160" height="8" fill="#1dd6c0"/>
+</svg>

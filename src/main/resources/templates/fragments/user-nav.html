@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>用户导航片段</title></head>
+<body>
+<nav th:fragment="nav" th:with="uri=${currentUri}"
+     class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/user/home}">
+            <span class="text-danger">VALORANT</span> · VCT CN 大厅
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#userNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="userNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" th:href="@{/user/home}"
+                    th:classappend="${uri == '/user/home'} ? 'active fw-bold' : ''">首页</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/user/teams}"
+                    th:classappend="${uri.startsWith('/user/teams')} ? 'active fw-bold' : ''">CN 战队</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/user/players}"
+                    th:classappend="${uri.startsWith('/user/players')} ? 'active fw-bold' : ''">CN 选手</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/user/matches}"
+                    th:classappend="${uri.startsWith('/user/matches')} ? 'active fw-bold' : ''">国内赛程</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/user/news}"
+                    th:classappend="${uri.startsWith('/user/news')} ? 'active fw-bold' : ''">赛事资讯</a></li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/user/notifications}"
+                       th:classappend="${uri.startsWith('/user/notifications')} ? 'active fw-bold' : ''">
+                        消息通知
+                        <span class="badge bg-danger ms-1"
+                              th:if="${unreadNoticeCount != null and unreadNoticeCount > 0}"
+                              th:text="${unreadNoticeCount}">0</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="d-flex align-items-center text-white">
+                <a th:if="${loginUser.role == 1}" th:href="@{/admin/dashboard}"
+                   class="btn btn-sm btn-danger me-2">返回管理后台</a>
+                <a th:href="@{/user/profile}" class="d-flex align-items-center text-white text-decoration-none me-3"
+                   th:classappend="${uri.startsWith('/user/profile')} ? 'fw-bold' : ''">
+                    <img th:src="${loginUser.avatar != null ? loginUser.avatar : '/images/players/default.svg'}"
+                         th:alt="${loginUser.nickname}"
+                         style="width:30px;height:30px;object-fit:cover;border-radius:50%;" class="me-2">
+                    <span class="small" th:text="${loginUser.nickname}">欢迎</span>
+                </a>
+                <a class="btn btn-outline-light btn-sm" th:href="@{/logout}">退出登录</a>
+            </div>
+        </div>
+    </div>
+</nav>
+</body>
+</html>

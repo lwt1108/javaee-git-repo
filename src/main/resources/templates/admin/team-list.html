@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>战队管理 - VCT CN 管理后台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/admin-nav :: nav}"></div>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">战队管理（VCT CN联赛）</h3>
+        <a th:href="@{/admin/teams/new}" class="btn btn-danger">+ 新增战队</a>
+    </div>
+
+    <form th:action="@{/admin/teams}" method="get" class="row g-2 mb-3">
+        <div class="col-auto"><input type="text" class="form-control" name="keyword" th:value="${keyword}" placeholder="搜索战队简称 / 全称 / 赛区"></div>
+        <div class="col-auto"><button type="submit" class="btn btn-outline-primary">筛选</button></div>
+        <div class="col-auto"><a th:href="@{/admin/teams}" class="btn btn-outline-secondary">清空</a></div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr>
+                    <th>ID</th><th>Logo</th><th>简称</th><th>全称</th><th>赛区</th><th>成立年份</th><th>选手数</th><th class="text-end">操作</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="t : ${teams}">
+                    <td th:text="${t.id}">1</td>
+                    <td><img th:src="${t.logo}" th:alt="${t.name}" style="width:44px;height:44px;object-fit:contain;"></td>
+                    <td class="fw-bold" th:text="${t.name}">EDG</td>
+                    <td th:text="${t.fullName}">EDward Gaming</td>
+                    <td><span class="badge bg-danger" th:text="${t.region}">VCT CN联赛</span></td>
+                    <td th:text="${t.foundedYear} ?: '-'">2013</td>
+                    <td th:text="${t.playerCount} ?: 0">0</td>
+                    <td class="text-end">
+                        <a th:href="@{/admin/teams/edit/{id}(id=${t.id})}" class="btn btn-sm btn-outline-primary">编辑</a>
+                        <form th:action="@{/admin/teams/delete/{id}(id=${t.id})}" method="post" class="d-inline ms-1"
+                              onsubmit="return confirm('删除战队会同时删除相关赛程和关注记录，确认删除？')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(teams)}">
+                    <td colspan="8" class="text-center text-muted py-4">暂无战队</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

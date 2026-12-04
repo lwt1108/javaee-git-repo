@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>个人主页 - VCT CN 用户大厅</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .avatar-choice { width:56px; height:56px; object-fit:cover; border-radius:50%; border:3px solid transparent; }
+        .avatar-choice.selected { border-color:#ff4655; }
+        .profile-avatar { width:96px; height:96px; object-fit:cover; border-radius:50%; border:4px solid #ff4655; }
+    </style>
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/user-nav :: nav}"></div>
+
+<div class="container py-4" style="max-width: 1080px;">
+    <div class="alert alert-success" th:if="${param.updated != null}">个人资料已更新。</div>
+    <div class="alert alert-info" th:if="${param.deleted != null}">评论已删除。</div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body d-flex flex-wrap align-items-center gap-4">
+            <img class="profile-avatar" th:src="${loginUser.avatar != null ? loginUser.avatar : '/images/players/default.svg'}"
+                 th:alt="${loginUser.nickname}">
+            <div class="flex-grow-1">
+                <h3 class="mb-1" th:text="${loginUser.nickname}">昵称</h3>
+                <div class="text-muted" th:text="'账号：' + ${loginUser.username}">账号</div>
+                <div class="mt-2">
+                    <span class="badge bg-danger me-1" th:text="'特别关心 ' + ${#lists.size(followedTeams) + #lists.size(followedPlayers)}">0</span>
+                    <span class="badge bg-warning text-dark me-1" th:text="'收藏 ' + ${#lists.size(favorites)}">0</span>
+                    <span class="badge bg-secondary" th:text="'评论 ' + ${#lists.size(myComments)}">0</span>
+                </div>
+            </div>
+            <a th:href="@{/user/notifications}" class="btn btn-outline-primary">消息通知</a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white fw-bold">修改昵称 / 头像</div>
+        <div class="card-body">
+            <form th:action="@{/user/profile/update}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">昵称</label>
+                    <input type="text" class="form-control" name="nickname" maxlength="50"
+                           th:value="${loginUser.nickname}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">选择头像（含真实选手图片）</label>
+                    <div class="d-flex flex-wrap gap-3">
+                        <label th:each="a : ${avatarOptions}" class="text-center">
+                            <input type="radio" name="avatar" class="d-none avatar-radio" th:value="${a}"
+                                   th:checked="${a == (loginUser.avatar ?: '/images/players/default.svg')}">
+                            <img th:src="${a}" th:alt="${a}" class="avatar-choice"
+                                 th:classappend="${a == (loginUser.avatar ?: '/images/players/default.svg')} ? 'selected' : ''">
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-danger">保存资料</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">我的特别关心</span>
+                    <a th:href="@{/user/follows}" class="btn btn-sm btn-outline-secondary">查看全部</a>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a th:each="t : ${followedTeams}" th:href="@{/user/teams/{id}(id=${t.id})}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <img th:src="${t.logo}" style="width:32px;height:32px;object-fit:contain;" th:alt="${t.name}">
+                        <span class="ms-3 fw-bold" th:text="${t.name}">战队</span>
+                        <span class="ms-auto badge bg-danger">战队</span>
+                    </a>
+                    <a th:each="p : ${followedPlayers}" th:href="@{/user/players/{id}(id=${p.id})}"
+                       class="list-group-item list-group-item-action d-flex align-items-center">
+                        <img th:src="${p.avatar}" style="width:32px;height:32px;object-fit:cover;border-radius:50%;" th:alt="${p.name}">
+                        <span class="ms-3 fw-bold" th:text="${p.name}">选手</span>
+                        <span class="ms-auto badge bg-primary">选手</span>
+                    </a>
+                    <div class="list-group-item text-center text-muted" th:if="${#lists.isEmpty(followedTeams) and #lists.isEmpty(followedPlayers)}">还没有特别关心</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">我的收藏夹</span>
+                    <a th:href="@{/user/favorites}" class="btn btn-sm btn-outline-secondary">查看全部</a>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a th:each="f : ${favorites}" th:href="${f.link}" class="list-group-item list-group-item-action">
+                        <div th:text="${f.name}">收藏对象</div>
+                        <span class="badge bg-secondary" th:text="${f.type}">NEWS</span>
+                    </a>
+                    <div class="list-group-item text-center text-muted" th:if="${#lists.isEmpty(favorites)}">还没有收藏</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white fw-bold">我发出的评论</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr>
+                    <th>资讯</th><th>评论内容</th><th>状态</th><th>时间</th><th class="text-end">操作</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="c : ${myComments}">
+                    <td><a th:href="@{/user/news/{id}(id=${c.newsId})}" th:text="${c.newsTitle} ?: '资讯'">资讯</a></td>
+                    <td th:text="${c.content}">评论</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${c.status == 'APPROVED'} ? 'bg-success' : (${c.status == 'REJECTED'} ? 'bg-secondary' : 'bg-warning text-dark')"
+                              th:text="${c.statusText}">待审核</span>
+                    </td>
+                    <td th:text="${#dates.format(c.createTime, 'yyyy-MM-dd HH:mm')}">时间</td>
+                    <td class="text-end">
+                        <form th:action="@{/user/comments/delete/{id}(id=${c.id})}" method="post" class="d-inline"
+                              onsubmit="return confirm('确认删除这条评论？')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(myComments)}">
+                    <td colspan="5" class="text-center text-muted py-4">还没有发表评论</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card border-danger mt-4 mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+                <div class="fw-bold text-danger">注销账号</div>
+                <div class="small text-muted">注销后将删除该账号的特别关心、收藏、评论和通知，且无法恢复。</div>
+            </div>
+            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
+                注销账号
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteAccountModalLabel">确认注销账号</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <div class="modal-body">
+                是否确定要注销账号 <strong th:text="${loginUser.nickname}">当前用户</strong>？
+                注销后相关特别关心、收藏、评论和通知都会被删除，且无法恢复。
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">否，取消</button>
+                <form th:action="@{/user/profile/delete}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger">是，确认注销</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.querySelectorAll('.avatar-radio').forEach(function (radio) {
+    radio.addEventListener('change', function () {
+        document.querySelectorAll('.avatar-choice').forEach(function (img) { img.classList.remove('selected'); });
+        if (radio.checked && radio.nextElementSibling) radio.nextElementSibling.classList.add('selected');
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>用户大厅 - VCT CN 赛事数据管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .quick-card { transition: transform .2s; }
+        .quick-card:hover { transform: translateY(-4px); }
+        .focus-match { border-left: 4px solid #ff4655; }
+    </style>
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/user-nav :: nav}"></div>
+
+<div class="container py-4">
+    <!-- 轮播海报 -->
+    <div id="bannerCarousel" class="carousel slide shadow-sm rounded mb-4" data-bs-interval="5000">
+        <div class="carousel-indicators">
+            <button type="button" th:each="b, iter : ${carouselItems}"
+                    th:attr="data-index=${iter.index}"
+                    th:classappend="${iter.first} ? 'active' : ''"
+                    th:attrappend="aria-current=${iter.first} ? 'true' : null"></button>
+        </div>
+        <div class="carousel-inner rounded">
+            <div class="carousel-item" th:each="b, iter : ${carouselItems}"
+                 data-bs-interval="5000"
+                 th:classappend="${iter.first} ? 'active' : ''">
+                <img th:src="${b.imagePath}" th:alt="${b.title}" class="d-block w-100" style="height:320px;object-fit:contain;background:#0f1923;">
+                <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                    <h5>
+                        <span class="badge bg-danger me-2" th:if="${b.news}">热门资讯</span>
+                        <span th:text="${b.title}">海报标题</span>
+                    </h5>
+                    <p th:text="${b.subtitle}">海报副标题</p>
+                    <a th:if="${b.linkUrl != null}" th:href="${b.linkUrl}" class="btn btn-sm btn-danger">查看详情</a>
+                    <a th:href="${b.imagePath}" download class="btn btn-sm btn-outline-light ms-2">保存图片</a>
+                </div>
+            </div>
+            <div class="carousel-item active" th:if="${#lists.isEmpty(carouselItems)}">
+                <img src="/images/banners/default.svg" class="d-block w-100" style="height:320px;object-fit:contain;background:#0f1923;" alt="默认海报">
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" id="bannerPrev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" id="bannerNext">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+
+    <!-- 快捷功能卡片 -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <a th:href="@{/user/teams}" class="text-decoration-none">
+                <div class="card quick-card shadow-sm h-100 text-center p-3">
+                    <div class="fs-1 text-danger">🛡</div>
+                    <div class="fw-bold mt-2">CN 战队</div>
+                    <div class="text-muted small" th:text="${#lists.size(teams)} + ' 支国内战队'">12 支</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a th:href="@{/user/players}" class="text-decoration-none">
+                <div class="card quick-card shadow-sm h-100 text-center p-3">
+                    <div class="fs-1 text-primary">👤</div>
+                    <div class="fw-bold mt-2 text-dark">CN 选手</div>
+                    <div class="text-muted small" th:text="${#lists.size(players)} + ' 名国内选手'">20 名</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a th:href="@{/user/matches}" class="text-decoration-none">
+                <div class="card quick-card shadow-sm h-100 text-center p-3">
+                    <div class="fs-1 text-success">📅</div>
+                    <div class="fw-bold mt-2 text-dark">国内赛程</div>
+                    <div class="text-muted small" th:text="${#lists.size(matches)} + ' 场内部比赛'">7 场</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a th:href="@{/user/profile}" class="text-decoration-none">
+                <div class="card quick-card shadow-sm h-100 text-center p-3">
+                    <div class="fs-1 text-warning">⭐</div>
+                    <div class="fw-bold mt-2 text-dark">个人主页</div>
+                    <div class="text-muted small" th:text="${followCount} + ' 个特别关心'">0 个</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- 特别关心优先赛程 -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="fw-bold">赛程速览（特别关心优先）</span>
+            <a th:href="@{/user/matches}" class="btn btn-sm btn-outline-primary">查看全部</a>
+        </div>
+        <div class="list-group list-group-flush">
+            <div class="list-group-item d-flex align-items-center justify-content-between"
+                 th:each="m : ${matches}"
+                 th:classappend="${focusTeamIds.contains(m.teamAId) or focusTeamIds.contains(m.teamBId)} ? 'focus-match' : ''">
+                <div class="d-flex align-items-center">
+                    <img th:src="${m.teamALogo}" style="width:34px;height:34px;object-fit:contain;">
+                    <strong th:text="${m.teamAName}">A</strong>
+                    <span class="mx-3 text-muted" th:text="${m.scoreDisplay}">VS</span>
+                    <img th:src="${m.teamBLogo}" style="width:34px;height:34px;object-fit:contain;">
+                    <strong th:text="${m.teamBName}">B</strong>
+                    <span class="badge bg-danger ms-3" th:if="${focusTeamIds.contains(m.teamAId) or focusTeamIds.contains(m.teamBId)}">特别关心</span>
+                </div>
+                <div class="text-end small text-muted">
+                    <div th:text="${#dates.format(m.matchTime, 'yyyy-MM-dd HH:mm')}">2026-01-01</div>
+                    <div th:text="${m.stage} + ' · ' + ${m.location}">常规赛 · 上海</div>
+                </div>
+            </div>
+            <div class="list-group-item text-center text-muted py-4" th:if="${#lists.isEmpty(matches)}">暂无赛程</div>
+        </div>
+    </div>
+
+    <!-- 特别关心优先资讯（新增功能：收藏不参与排序） -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="fw-bold">资讯速览（特别关心优先）</span>
+            <a th:href="@{/user/news}" class="btn btn-sm btn-outline-primary">查看全部</a>
+        </div>
+        <div class="list-group list-group-flush">
+            <div class="list-group-item d-flex justify-content-between align-items-center"
+                 th:each="n, nStat : ${priorityNews}"
+                 th:if="${nStat.index < 5}">
+                <div>
+                    <a th:href="@{/user/news/{id}(id=${n.id})}" class="fw-bold text-decoration-none"
+                       th:text="${n.title}">资讯标题</a>
+                    <span class="badge bg-danger ms-2"
+                          th:if="${focusNewsIds != null and focusNewsIds.contains(n.id)}">特别关心</span>
+                    <div class="small text-muted mt-1" th:text="${n.summary}">摘要</div>
+                </div>
+                <div class="small text-end text-muted"
+                     th:text="${#dates.format(n.publishTime, 'yyyy-MM-dd HH:mm')}">时间</div>
+            </div>
+            <div class="list-group-item text-center text-muted py-4"
+                 th:if="${#lists.isEmpty(priorityNews)}">暂无资讯</div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function () {
+    const el = document.getElementById('bannerCarousel');
+    if (!el) return;
+    const items = Array.prototype.slice.call(el.querySelectorAll('.carousel-item'));
+    const dots = Array.prototype.slice.call(el.querySelectorAll('.carousel-indicators button'));
+    if (items.length === 0) return;
+    let current = Math.max(0, items.findIndex(function (item) { return item.classList.contains('active'); }));
+    let timer = null;
+
+    function apply() {
+        items.forEach(function (item, i) { item.classList.toggle('active', i === current); });
+        dots.forEach(function (dot, i) {
+            dot.classList.toggle('active', i === current);
+            if (i === current) { dot.setAttribute('aria-current', 'true'); }
+            else { dot.removeAttribute('aria-current'); }
+        });
+    }
+
+    function stop() {
+        if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    function start() {
+        stop();
+        if (document.hidden || items.length < 2) return;
+        timer = setInterval(function () {
+            if (!document.hidden) { current = (current + 1) % items.length; apply(); }
+        }, 5000);
+    }
+
+    function move(step) {
+        current = (current + step + items.length) % items.length;
+        apply();
+        start();
+    }
+
+    const prev = document.getElementById('bannerPrev');
+    const next = document.getElementById('bannerNext');
+    if (prev) prev.addEventListener('click', function () { move(-1); });
+    if (next) next.addEventListener('click', function () { move(1); });
+    dots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+            const index = parseInt(dot.getAttribute('data-index'), 10);
+            if (!isNaN(index)) { current = index; apply(); start(); }
+        });
+    });
+    window.addEventListener('pageshow', start);
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) stop(); else start();
+    });
+    apply();
+    start();
+})();
+</script>
+</body>
+</html>

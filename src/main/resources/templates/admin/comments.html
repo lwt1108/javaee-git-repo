@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>评论审核 - VCT CN 管理后台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/admin-nav :: nav}"></div>
+
+<div class="container-fluid py-4"
+     id="commentPage"
+     th:attr="data-status=${status},data-news-id=${newsId}">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="mb-1">评论审核</h3>
+            <div class="text-muted">待审核 <span th:text="${pendingCount}">0</span> · 已通过 <span th:text="${approvedCount}">0</span> · 已驳回 <span th:text="${rejectedCount}">0</span></div>
+        </div>
+        <div class="text-muted small">评论提交后由系统自动审核，管理员可在此批量纠正审核结果。</div>
+    </div>
+
+    <form th:action="@{/admin/comments}" method="get" class="row g-2 mb-3 align-items-center">
+        <div class="col-auto">
+            <select class="form-select" name="status">
+                <option value="">全部状态</option>
+                <option value="PENDING" th:selected="${status == 'PENDING'}">待审核</option>
+                <option value="APPROVED" th:selected="${status == 'APPROVED'}">已通过</option>
+                <option value="REJECTED" th:selected="${status == 'REJECTED'}">已驳回</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <select class="form-select" name="newsId">
+                <option value="">全部资讯</option>
+                <option th:each="n : ${newsList}" th:value="${n.id}"
+                        th:text="${n.title}" th:selected="${newsId == n.id}">资讯</option>
+            </select>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-outline-primary">筛选</button></div>
+        <div class="col-auto"><a th:href="@{/admin/comments}" class="btn btn-outline-secondary">清空</a></div>
+    </form>
+
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="text-muted small">批量操作：</span>
+        <button type="button" class="btn btn-sm btn-outline-success" onclick="submitBatch('APPROVED')">批量通过</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" onclick="submitBatch('REJECTED')">批量驳回</button>
+        <span class="text-muted small">勾选需要处理的评论后执行</span>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr>
+                    <th><input type="checkbox" id="checkAll" onchange="toggleAll(this)"></th>
+                    <th>ID</th><th>资讯</th><th>用户</th><th>评论内容</th><th>状态</th><th>提交时间</th><th class="text-end">操作</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="c : ${comments}">
+                    <td><input type="checkbox" name="commentIds" th:value="${c.id}"></td>
+                    <td th:text="${c.id}">1</td>
+                    <td th:text="${c.newsTitle} ?: '—'">资讯标题</td>
+                    <td>
+                        <div th:text="${c.nickname} ?: '—'">昵称</div>
+                        <div class="small text-muted" th:text="${c.username} ?: '—'">账号</div>
+                    </td>
+                    <td th:text="${c.content}">评论内容</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${c.status == 'APPROVED'} ? 'bg-success' : (${c.status == 'REJECTED'} ? 'bg-secondary' : 'bg-warning text-dark')"
+                              th:text="${c.statusText}">待审核</span>
+                    </td>
+                    <td th:text="${#dates.format(c.createTime, 'yyyy-MM-dd HH:mm')}">时间</td>
+                    <td class="text-end">
+                        <form th:if="${c.status == 'PENDING'}" th:action="@{/admin/comments/review/{id}(id=${c.id})}"
+                              method="post" class="d-inline">
+                            <input type="hidden" name="status" value="APPROVED">
+                            <input type="hidden" name="returnStatus" th:value="${status}">
+                            <input type="hidden" name="newsId" th:value="${newsId}">
+                            <button type="submit" class="btn btn-sm btn-outline-success">通过</button>
+                        </form>
+                        <form th:if="${c.status == 'PENDING'}" th:action="@{/admin/comments/review/{id}(id=${c.id})}"
+                              method="post" class="d-inline ms-1">
+                            <input type="hidden" name="status" value="REJECTED">
+                            <input type="hidden" name="returnStatus" th:value="${status}">
+                            <input type="hidden" name="newsId" th:value="${newsId}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">驳回</button>
+                        </form>
+                        <form th:if="${c.status != 'PENDING'}" th:action="@{/admin/comments/edit/{id}(id=${c.id})}"
+                              method="post" class="d-inline">
+                            <input type="hidden" name="returnStatus" th:value="${status}">
+                            <input type="hidden" name="newsId" th:value="${newsId}">
+                            <select name="status" class="form-select form-select-sm d-inline w-auto">
+                                <option value="APPROVED" th:selected="${c.status == 'APPROVED'}">通过</option>
+                                <option value="REJECTED" th:selected="${c.status == 'REJECTED'}">驳回</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline-primary ms-1">修改状态</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(comments)}">
+                    <td colspan="8" class="text-center text-muted py-4">暂无评论</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function toggleAll(source) {
+    document.querySelectorAll('input[name="commentIds"]').forEach(function (box) { box.checked = source.checked; });
+}
+function submitBatch(status) {
+    const ids = Array.prototype.slice.call(document.querySelectorAll('input[name="commentIds"]:checked'))
+        .map(function (box) { return box.value; });
+    if (ids.length === 0) { alert('请先勾选需要处理的评论'); return; }
+    if (!confirm('确认将选中的 ' + ids.length + ' 条评论设为' + (status === 'APPROVED' ? '通过' : '驳回') + '？')) return;
+    const page = document.getElementById('commentPage');
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = '/admin/comments/batch';
+    function hidden(name, value) {
+        const input = document.createElement('input');
+        input.type = 'hidden'; input.name = name; input.value = value == null ? '' : value;
+        form.appendChild(input);
+    }
+    hidden('status', status);
+    hidden('returnStatus', page ? page.getAttribute('data-status') : '');
+    hidden('newsId', page ? page.getAttribute('data-news-id') : '');
+    ids.forEach(function (id) { hidden('ids', id); });
+    document.body.appendChild(form);
+    form.submit();
+}
+</script>
+</body>
+</html>

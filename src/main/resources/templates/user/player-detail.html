@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${player.name} + ' - CN 选手详情'">选手详情</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/user-nav :: nav}"></div>
+
+<div class="container py-4" style="max-width: 900px;">
+    <a th:href="@{/user/players}" class="btn btn-sm btn-outline-secondary mb-3">查看选手列表</a>
+    <a th:href="@{/user/profile}" class="btn btn-sm btn-outline-primary mb-3">返回个人主页</a>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-3 text-center">
+                    <img th:src="${player.avatar}" th:alt="${player.name}"
+                         style="width:150px;height:150px;object-fit:cover;border-radius:50%;">
+                    <div class="mt-2"><a th:href="${player.avatar}" download class="btn btn-sm btn-outline-secondary">保存图片</a></div>
+                </div>
+                <div class="col-md-9">
+                    <h2 class="mb-1" th:text="${player.name}">CHICHOO</h2>
+                    <div class="text-muted mb-2" th:text="${player.realName} ?: '—'">真实姓名</div>
+                    <span class="badge bg-primary mb-1" th:if="${player.position != null}" th:text="${player.position}">决斗</span>
+                    <span class="badge bg-secondary mb-1" th:text="${player.teamNameDisplay}">TE溯</span>
+                    <div class="mt-2" th:if="${player.agents != null}">
+                        <span class="small text-muted me-2">主玩英雄：</span>
+                        <span class="badge bg-dark" th:each="agent : ${#strings.arraySplit(player.agents, ',')}"
+                              th:text="${#strings.trim(agent)}">Jett</span>
+                    </div>
+                    <span class="badge bg-warning text-dark mb-1" th:if="${player.birthday != null}"
+                          th:text="${#dates.format(player.birthday, 'yyyy-MM-dd')}">2002-01-01</span>
+
+                    <p class="mt-3 mb-2" th:text="${player.description} ?: '暂无选手简介'">简介</p>
+                    <div class="alert alert-light border small mb-3" th:if="${player.transferNote != null}"
+                         th:text="'转会/离队备注：' + ${player.transferNote}">转会备注</div>
+
+                    <a th:if="${!followedPlayerIds.contains(player.id)}"
+                       th:href="@{/user/follow/player/{id}(id=${player.id},redirect=${'/user/players/' + player.id})}"
+                       class="btn btn-danger">☆ 添加特别关心</a>
+                    <a th:if="${followedPlayerIds.contains(player.id)}"
+                       th:href="@{/user/unfollow/player/{id}(id=${player.id},redirect=${'/user/players/' + player.id})}"
+                       class="btn btn-outline-danger">★ 取消特别关心</a>
+                    <a th:if="${!favoriteTargetKeys.contains('PLAYER:' + player.id)}"
+                       th:href="@{/user/favorite/PLAYER/{id}(id=${player.id},redirect=${'/user/players/' + player.id})}"
+                       class="btn btn-outline-warning ms-2">☆ 收藏</a>
+                    <a th:if="${favoriteTargetKeys.contains('PLAYER:' + player.id)}"
+                       th:href="@{/user/unfavorite/PLAYER/{id}(id=${player.id},redirect=${'/user/players/' + player.id})}"
+                       class="btn btn-warning ms-2">★ 已收藏</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-3">
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm"><div class="card-body">
+                <div class="small text-muted">近期公开单场 K/D/A</div>
+                <div class="fs-4 fw-bold" th:text="${player.matchKda} ?: '—'">—</div>
+            </div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm"><div class="card-body">
+                <div class="small text-muted">全生涯 ACS</div>
+                <div class="fs-4 fw-bold" th:text="${player.matchAcs} ?: '—'">—</div>
+            </div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm"><div class="card-body">
+                <div class="small text-muted">数据来源</div>
+                <div class="fs-6 fw-bold" th:text="${player.statsSource} ?: 'VLR.gg'">VLR.gg</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-3">
+        <div class="card-body">
+            <h5 class="card-title mb-3">分英雄公开统计</h5>
+            <div th:each="s : ${agentStats}" class="d-none agent-stat"
+                 th:attr="data-name=${s.name},data-kda=${s.kda},data-acs=${s.acs}"></div>
+            <table class="table table-sm align-middle">
+                <thead><tr><th>英雄</th><th>KDA</th><th>ACS</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${agentStats}">
+                    <td th:text="${s.name}">英雄</td>
+                    <td th:text="${s.kda}">—</td>
+                    <td th:text="${s.acs}">—</td>
+                </tr>
+                </tbody>
+            </table>
+            <canvas id="agentChart" height="120" th:if="${#lists.size(agentStats) > 0}"></canvas>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const canvas = document.getElementById('agentChart');
+    if (!canvas || !window.Chart) return;
+    const nodes = document.querySelectorAll('.agent-stat');
+    const labels = [], acs = [];
+    nodes.forEach(function (node) {
+        labels.push(node.dataset.name);
+        acs.push(parseFloat(node.dataset.acs) || 0);
+    });
+    const minValue = Math.min.apply(null, acs);
+    const maxValue = Math.max.apply(null, acs);
+    const padding = Math.max((maxValue - minValue) * 0.8, 5);
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'ACS（VLR.gg 公开统计）',
+                data: acs,
+                backgroundColor: ['#ff4655', '#1f6feb', '#f2b134', '#3ddc97']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    min: Math.max(0, Math.floor(minValue - padding)),
+                    max: Math.ceil(maxValue + padding),
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+})();
+</script>
+</body>
+</html>
